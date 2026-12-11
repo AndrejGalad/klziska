@@ -14,21 +14,21 @@
 :root{
   --bg:#f4f6f8; --card:#ffffff; --ink:#14212b; --muted:#566673; --line:#d8e0e6;
   --accent:#0b6e8f; --accent-ink:#ffffff;
-  --ok:#17653a; --ok-bg:#dff2e6; --warn:#8a5a00; --warn-bg:#fdf0cf; --bad:#8b2a2a; --bad-bg:#f8e1e1; --neu-bg:#e8edf1;
+  --ok:#17653a; --ok-bg:#dff2e6; --warn:#8a5a00; --warn-bg:#fdf0cf; --bad:#8b2a2a; --bad-bg:#f8e1e1; --neu-bg:#e8edf1; --out-bg:#f9f0dd;
   --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#0f171d; --card:#17222a; --ink:#e6edf1; --muted:#9db0bc; --line:#2a3a45;
     --accent:#5ec0e0; --accent-ink:#06222c;
-    --ok:#7fd9a1; --ok-bg:#16382a; --warn:#f0c46a; --warn-bg:#3b2f10; --bad:#f2a0a0; --bad-bg:#3d1c1c; --neu-bg:#22313b;
+    --ok:#7fd9a1; --ok-bg:#16382a; --warn:#f0c46a; --warn-bg:#3b2f10; --bad:#f2a0a0; --bad-bg:#3d1c1c; --neu-bg:#22313b; --out-bg:#2b2616;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0f171d; --card:#17222a; --ink:#e6edf1; --muted:#9db0bc; --line:#2a3a45;
   --accent:#5ec0e0; --accent-ink:#06222c;
-  --ok:#7fd9a1; --ok-bg:#16382a; --warn:#f0c46a; --warn-bg:#3b2f10; --bad:#f2a0a0; --bad-bg:#3d1c1c; --neu-bg:#22313b;
+  --ok:#7fd9a1; --ok-bg:#16382a; --warn:#f0c46a; --warn-bg:#3b2f10; --bad:#f2a0a0; --bad-bg:#3d1c1c; --neu-bg:#22313b; --out-bg:#2b2616;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -99,6 +99,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .ms{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;background:var(--neu-bg);color:var(--ink)}
 .ms svg{width:18px;height:18px}
 .slot:first-of-type{border-top:0;padding-top:0}
+.slot.out{background:var(--out-bg);margin:0 -8px;padding:10px 8px;border-radius:8px;border-top-color:transparent}
+.slot.out:first-of-type{padding-top:10px}
+.grp.out{background:var(--out-bg)}
+.grp.out .slot.out{background:transparent;margin:0;padding:12px 0 0;border-radius:0;border-top-color:var(--line)}
+.grp.out .slot.out:first-of-type{padding-top:0;border-top-color:transparent}
 .time{font-weight:700}
 .where{display:flex;flex-direction:column;gap:1px;min-width:0}
 .cell{font-size:.75rem;font-weight:600;line-height:1.3;padding:2px 8px;border-radius:999px;white-space:nowrap;text-decoration:none;display:inline-block}
@@ -137,7 +142,8 @@ var RINKS={
  dra:{n:"Draždiak Aréna (Petržalka)"},
  pet:{n:"Zimný štadión Petržalka (ZŠ)"},
  lam:{n:"ICE Arena Lamač"},
- pez:{n:"Aréna Pezinok"},
+ pez:{n:"Aréna Pezinok",out:1},
+ mal:{n:"Šport aréna Malacky",out:1},
  ruz:{n:"Zimný štadión Dzurillu (Ružinov)"},
  nep:{n:"Zimný štadión Nepelu"},
  har:{n:"Zimný štadión Harmincova (Dúbravka)"},
@@ -155,11 +161,14 @@ var REG={
  nep:{k:"unk",l:"Registrácia?",t:"Rezervácia nie je uvedená"},
  har:{k:"unk",l:"Registrácia?",t:"Rezervácia nie je uvedená"},
  nam:{k:"yes",l:"Registrácia",u:"https://petrzalkasportuje.sk/events/verejne-klzisko-namestie-republiky/",t:"Lístky len online, vstup cez QR kód"},
- pek:{k:"unk",l:"Registrácia?",t:"Vstup zadarmo, rezervácia nie je uvedená"}
+ pek:{k:"unk",l:"Registrácia?",t:"Vstup zadarmo, rezervácia nie je uvedená"},
+ malh:{k:"yes",l:"Registrácia",u:"https://arenamalacky.sk/produkt/verejne-korculovanie-s-hokejkou/",t:"Vstupenka online na konkrétny termín, max. 70 na termín"},
+ malv:{k:"yes",l:"Registrácia",u:"https://arenamalacky.sk/produkt/verejne-korculovanie-2/",t:"Vstupenka online na konkrétny termín, max. 150 na termín"}
 };
 var SRC={
  dra:{l:"petrzalkasportuje.sk",u:"https://petrzalkasportuje.sk/rozpis-ladovej-plochy/"},
- pez:{l:"arenapezinok.sk",u:"https://www.arenapezinok.sk/#/verejne-korculovanie"}
+ pez:{l:"arenapezinok.sk",u:"https://www.arenapezinok.sk/#/verejne-korculovanie"},
+ mal:{l:"arenamalacky.sk",u:"https://arenamalacky.sk/obchod/"}
 };
 var H=[],V=[],META={};
 SRC.ruz={l:"rskruzinov.sk",u:"https://www.rskruzinov.sk/verejne-korculovanie"};
@@ -185,8 +194,8 @@ function msCell(x){
 }
 /* Cena vstupu dospelého: [text, vysvetlivka]. Vysvetlivka je v title. */
 var PRICE={
- h:{dra:["10 €","Hokejka a puk, kapacita 20 ľudí"],pet:["6 €","Všeobecný cenník, hokejka nie je uvedená osobitne"],lam:["7,50 €","Všeobecný cenník, hokejka nie je uvedená osobitne"],pez:["10 €","Korčuľovanie s hokejkou a pukom"]},
- v:{dra:["4–5 €","Dospelý: online 4 €, na mieste 5 €"],pet:["6 €","Dospelý, deti do 18 rokov 4 €"],lam:["7,50 €","Dospelí a deti od 10 rokov, obyvatelia Lamača zdarma"],ruz:["zadarmo","Vstup zadarmo, treba registráciu"],nep:["—","Cenu som nenašiel"],har:["4 €","Cena z novembra 2026, overte na mieste"],nam:["—","Cenu som nenašiel, Petržalčania s trvalým pobytom zadarmo"],pek:["zadarmo","Vstup zadarmo"]}
+ h:{dra:["10 €","Hokejka a puk, kapacita 20 ľudí"],pet:["6 €","Všeobecný cenník, hokejka nie je uvedená osobitne"],lam:["7,50 €","Všeobecný cenník, hokejka nie je uvedená osobitne"],pez:["10 €","Korčuľovanie s hokejkou a pukom"],mal:["10 €","Cenník Šport arény Malacky: 10 € za hodinu, sprievod 1 €. Cenník bol platný do 31. 12. 2025, overte"]},
+ v:{dra:["4–5 €","Dospelý: online 4 €, na mieste 5 €"],pet:["6 €","Dospelý, deti do 18 rokov 4 €"],lam:["7,50 €","Dospelí a deti od 10 rokov, obyvatelia Lamača zdarma"],ruz:["zadarmo","Vstup zadarmo, treba registráciu"],nep:["—","Cenu som nenašiel"],har:["4 €","Cena z novembra 2026, overte na mieste"],nam:["—","Cenu som nenašiel, Petržalčania s trvalým pobytom zadarmo"],pek:["zadarmo","Vstup zadarmo"],mal:["6 €","Dospelí a deti od 151 cm 6 €; ZŤP, deti do 150 cm, seniori od 62 rokov 4 €. Cenník bol platný do 31. 12. 2025, overte"]}
 };
 function priceCell(x,type){
   var P=(PRICE[type]||{})[x.r]||["—","Cenu som nenašiel"];
@@ -199,7 +208,7 @@ function srcCell(x){
 function slotHtml(x,view){
   var main=view==="d"?RINKS[x.r].n:dayName(x.d);
   var note=x.note?'<span class="muted">'+esc(x.note)+'</span>':'';
-  return '<div class="slot"><span class="time num">'+x.t+'</span><div class="where"><span>'+main+'</span>'+note+'</div><div class="cells">'+regCell(x)+srcCell(x)+'</div>'+priceCell(x,state.type)+'</div>';
+  return '<div class="slot'+(RINKS[x.r].out?' out':'')+'"><span class="time num">'+(x.t.indexOf("–")<0?"od "+x.t:x.t)+'</span><div class="where"><span>'+main+'</span>'+note+'</div><div class="cells">'+regCell(x)+srcCell(x)+'</div>'+priceCell(x,state.type)+'</div>';
 }
 function sortT(a,b){return a.d<b.d?-1:a.d>b.d?1:a.t<b.t?-1:a.t>b.t?1:0}
 function render(){
@@ -213,7 +222,7 @@ function render(){
     Object.keys(RINKS).forEach(function(k){
       var xs=data.filter(function(x){return x.r===k});
       if(!xs.length&&(state.type==="v"||k==="nam"||k==="pek"))return;
-      h+='<div class="grp"><h2>'+RINKS[k].n+'</h2>'+(xs.length?xs.map(function(x){return slotHtml(x,"r")}).join(""):'<p class="empty">Nenašiel som žiadny termín.</p>')+'</div>';
+      h+='<div class="grp'+(RINKS[k].out?' out':'')+'"><h2>'+RINKS[k].n+'</h2>'+(xs.length?xs.map(function(x){return slotHtml(x,"r")}).join(""):'<p class="empty">'+(RINKS[k].nosrc?'Zdroj termínov zatiaľ nie je pripojený.':'Nenašiel som žiadny termín.')+'</p>')+'</div>';
     });
   }
   document.getElementById("list").innerHTML=h;

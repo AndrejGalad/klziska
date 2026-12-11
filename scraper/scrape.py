@@ -15,9 +15,9 @@ RINK_BY_H2 = [
     ("Nepelu", "nep"), ("Harmincova", "har"), ("Lamač", "lam"),
 ]
 # kľúč registrácie (REG v index.html)
-G_H = {"dra": "drah", "pet": "pet", "lam": "lam", "pez": "pez"}
-G_V = {"dra": "drav", "pet": "pet", "lam": "lam", "pez": "pez", "ruz": "ruz", "nep": "nep", "har": "har"}
-SRC = {"dra": "dra", "pez": "pez", "ruz": "ruz"}  # kľúč do SRC v index.html (ostatné = ba24)
+G_H = {"dra": "drah", "pet": "pet", "lam": "lam", "pez": "pez", "mal": "malh"}
+G_V = {"dra": "drav", "pet": "pet", "lam": "lam", "pez": "pez", "ruz": "ruz", "nep": "nep", "har": "har", "mal": "malv"}
+SRC = {"dra": "dra", "pez": "pez", "ruz": "ruz", "mal": "mal"}  # kľúč do SRC v index.html (ostatné = ba24)
 
 
 def clean(s):
@@ -93,6 +93,31 @@ def scrape_pezinok():
     return h, v
 
 
+MONTHS = {"január": 1, "február": 2, "marec": 3, "apríl": 4, "máj": 5, "jún": 6, "júl": 7,
+          "august": 8, "september": 9, "október": 10, "november": 11, "december": 12}
+MAL_RE = re.compile(r"(?:PONDELOK|UTOROK|STREDA|ŠTVRTOK|PIATOK|SOBOTA|NEDEĽA)\s*\((\d{1,2}:\d{2})\)\s*[,\-–]\s*"
+                    r"(\d{1,2})\.\s*(\w+)\s+(\d{4})(?:\s*\((\d+)\))?", re.I)
+
+
+def scrape_malacky():
+    """Aréna Malacky: termíny sú v rozbaľovacom zozname produktu (vstupenky online).
+    Pri hokejke je v zátvorke počet voľných vstupeniek, pri verejnom je to len čas."""
+    h, v = [], []
+    for url, kind in (("https://arenamalacky.sk/produkt/verejne-korculovanie-s-hokejkou/", "h"),
+                      ("https://arenamalacky.sk/produkt/verejne-korculovanie-2/", "v")):
+        soup = BeautifulSoup(requests.get(url, headers=UA, timeout=30).text, "html.parser")
+        for o in soup.find_all("option"):
+            m = MAL_RE.search(clean(o.get_text()))
+            if not m or m[3].lower() not in MONTHS:
+                continue
+            d = f"{m[4]}-{MONTHS[m[3].lower()]:02d}-{int(m[2]):02d}"
+            x = slot(d, m[1].zfill(5), "mal", kind)
+            if kind == "h" and m[5]:
+                x["free"] = f"{m[5]} voľných"
+            (h if kind == "h" else v).append(x)
+    return h, v
+
+
 def main():
     try:
         old = json.load(open(OUT, encoding="utf-8"))
@@ -100,19 +125,21 @@ def main():
         old = {"h": [], "v": []}
     today = dt.datetime.now(TZ).date().isoformat()
     result, problems = {"h": [], "v": []}, []
-    for name, fn, rinks in (("ba24.sk", scrape_ba24, None), ("arenapezinok.sk", scrape_pezinok, {"pez"})):
+    sources = (("ba24.sk", scrape_ba24, {"dra", "pet", "lam", "ruz", "nep", "har"}),
+               ("arenapezinok.sk", scrape_pezinok, {"pez"}),
+               ("arenamalacky.sk", scrape_malacky, {"mal"}))
+    for name, fn, rinks in sources:
         try:
             h, v = fn()
             if not (h or v):
                 raise ValueError("prázdny výsledok")
             result["h"] += h
             result["v"] += v
-        except Exception as ex:  # zdroj spadol -> ponechaj staré dáta
+        except Exception as ex:  # zdroj spadol -> ponechaj staré dáta jeho klzísk
             problems.append(f"{name}: {ex}")
             for k in ("h", "v"):
-                result[k] += [x for x in old.get(k, [])
-                              if (x["r"] == "pez") == (rinks == {"pez"}) and x["d"] >= today]
-    if len(problems) == 2:
+                result[k] += [x for x in old.get(k, []) if x["r"] in rinks and x["d"] >= today]
+    if len(problems) == len(sources):
         print("Všetky zdroje zlyhali:", problems, file=sys.stderr)
         sys.exit(1)
     for k in ("h", "v"):
