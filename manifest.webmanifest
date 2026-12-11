@@ -1,0 +1,13 @@
+{
+  "name": "Klziská",
+  "short_name": "Klziská",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b6e8f",
+  "theme_color": "#0b6e8f",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
