@@ -114,6 +114,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 a.cell{border:1px solid currentColor;text-decoration:underline}
 .c-src{background:transparent;border:1px solid var(--line);color:var(--accent);font-weight:500}
 .empty{color:var(--muted);font-size:.95rem}
+#ptr{height:0;overflow:hidden;text-align:center;color:var(--muted);font-size:.85rem;line-height:40px}
 @media (max-width:640px){
   .slot{grid-template-columns:1fr auto;grid-template-areas:"time price" "where where" "cells cells"}
   .cells{justify-content:flex-start}
@@ -236,13 +237,37 @@ document.getElementById("t-v").onclick=function(){state.type="v";render()};
 document.getElementById("v-d").onclick=function(){state.view="d";render()};
 document.getElementById("v-r").onclick=function(){state.view="r";render()};
 function inRange(x){return x.d>=DAYS[0].d&&x.d<=DAYS[6].d}
-function load(){
-  fetch("data.json?"+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
-    H=(j.h||[]).filter(inRange);V=(j.v||[]).filter(inRange);META=j;addDaily();render();
+var lastLoad=0;
+function load(done){
+  fetch("data.json?"+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    H=(j.h||[]).filter(inRange);V=(j.v||[]).filter(inRange);META=j;addDaily();lastLoad=Date.now();render();
+    if(done)done();
   }).catch(function(){
-    document.getElementById("list").innerHTML='<p class="empty">Nepodarilo sa načítať termíny. Skúste to neskôr.</p>';
+    if(!H.length&&!V.length)document.getElementById("list").innerHTML='<p class="empty">Nepodarilo sa načítať termíny. Potiahnite stránku nadol alebo <button type="button" onclick="load()">skúste znova</button>.</p>';
+    if(done)done();
   });
 }
+/* Obnovenie potiahnutím nadol (v aplikácii na ploche iOS nie je tlačidlo obnoviť) */
+(function(){
+  var el=document.createElement("div");el.id="ptr";el.setAttribute("aria-live","polite");
+  document.body.insertBefore(el,document.body.firstChild);
+  var y0=null,dy=0;
+  function setH(h,t){el.style.height=h+"px";el.textContent=t||""}
+  addEventListener("touchstart",function(e){y0=(window.scrollY<=0&&e.touches.length===1)?e.touches[0].clientY:null;dy=0},{passive:true});
+  addEventListener("touchmove",function(e){
+    if(y0===null)return;
+    dy=e.touches[0].clientY-y0;
+    if(dy>0)setH(Math.min(dy/2,56),dy>110?"Pustite pre obnovenie":"Potiahnite nadol pre obnovenie");else setH(0);
+  },{passive:true});
+  addEventListener("touchend",function(){
+    if(y0!==null&&dy>110){setH(40,"Obnovujem…");load(function(){setH(0)})}else setH(0);
+    y0=null;dy=0;
+  });
+})();
+/* Po návrate do aplikácie obnov údaje, ak sú staršie ako 5 minút. Posun dátumu o polnoci rieši načítanie stránky. */
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible"&&Date.now()-lastLoad>300000)location.reload();
+});
 load();
 </script>
 </body>
