@@ -53,7 +53,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-off
 .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--neu-bg);border:1px solid var(--line)}
 .seg button{font:inherit;display:inline-flex;align-items:center;justify-content:center;width:56px;height:44px;padding:0;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
 .seg button svg{width:26px;height:26px;flex:none}
-.seg button:hover{color:var(--ink)}
+@media (hover:hover){.seg button:hover{color:var(--ink)}}
+.seg button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 #g-type button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 #g-view button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -124,6 +125,7 @@ a.cell{border:1px solid currentColor;text-decoration:underline}
 </main>
 
 <script>
+var APP_VERSION=2;
 var DN=["Nedeľa","Pondelok","Utorok","Streda","Štvrtok","Piatok","Sobota"];
 function pad(n){return (n<10?"0":"")+n}
 function bratislavaToday(){
@@ -185,7 +187,7 @@ function dayName(d){for(var i=0;i<DAYS.length;i++)if(DAYS[i].d===d)return DAYS[i
 var MS_T="Multisport: vstup zadarmo len na mieste, bez rezervácie, ak je voľná kapacita viditeľná v kalendári aspoň 2 hodiny pred termínom";
 var MS_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg>';
 function regCell(x){
-  var R=REG[x.g],c="cell c-"+R.k;
+  var R=REG[x.g]||{k:"unk",l:"Registrácia?",t:"Informácia nie je k dispozícii"},c="cell c-"+R.k;
   var lab=R.l+(x.free?" · "+esc(x.free):"");
   if(R.u)return '<a class="'+c+'" href="'+R.u+'" target="_blank" rel="noopener" title="'+esc(R.t)+'">'+lab+'</a>';
   return '<span class="'+c+'" title="'+esc(R.t)+'">'+lab+'</span>';
@@ -207,12 +209,17 @@ function srcCell(x){
   return '<a class="cell c-src" href="'+S.u+'" target="_blank" rel="noopener">'+S.l+'</a>';
 }
 function slotHtml(x,view){
-  var main=view==="d"?RINKS[x.r].n:dayName(x.d);
+  var K=RINKS[x.r]||{n:x.r};
+  var main=view==="d"?K.n:dayName(x.d);
   var note=x.note?'<span class="muted">'+esc(x.note)+'</span>':'';
-  return '<div class="slot'+(RINKS[x.r].out?' out':'')+'"><span class="time num">'+(x.t.indexOf("–")<0?"od "+x.t:x.t)+'</span><div class="where"><span>'+main+'</span>'+note+'</div><div class="cells">'+regCell(x)+srcCell(x)+'</div>'+priceCell(x,state.type)+'</div>';
+  return '<div class="slot'+(K.out?' out':'')+'"><span class="time num">'+(x.t.indexOf("–")<0?"od "+x.t:x.t)+'</span><div class="where"><span>'+main+'</span>'+note+'</div><div class="cells">'+regCell(x)+srcCell(x)+'</div>'+priceCell(x,state.type)+'</div>';
 }
 function sortT(a,b){return a.d<b.d?-1:a.d>b.d?1:a.t<b.t?-1:a.t>b.t?1:0}
 function render(){
+  try{renderList()}catch(e){document.getElementById("list").innerHTML='<p class="empty">Chyba zobrazenia. Potiahnite stránku nadol.</p>'}
+  ["t-h","t-v","v-d","v-r"].forEach(function(id){document.getElementById(id).setAttribute("aria-pressed",id==="t-h"?state.type==="h":id==="t-v"?state.type==="v":id==="v-d"?state.view==="d":state.view==="r")});
+}
+function renderList(){
   var data=(state.type==="h"?H:V).slice().sort(sortT),h="";
   if(state.view==="d"){
     DAYS.forEach(function(D){
@@ -240,6 +247,7 @@ function inRange(x){return x.d>=DAYS[0].d&&x.d<=DAYS[6].d}
 var lastLoad=0;
 function load(done){
   fetch("data.json?"+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    if((j.app||0)>APP_VERSION){try{if(!sessionStorage.getItem("reloaded")){sessionStorage.setItem("reloaded","1");location.reload();return}}catch(e){}}
     H=(j.h||[]).filter(inRange);V=(j.v||[]).filter(inRange);META=j;addDaily();lastLoad=Date.now();render();
     if(done)done();
   }).catch(function(){

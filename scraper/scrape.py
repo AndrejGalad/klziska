@@ -150,6 +150,7 @@ def main():
                 seen.add(key)
                 out.append(x)
         result[k] = out
+    result["app"] = old.get("app", 2)  # verzia stránky, ktorú dáta potrebujú
     result["updated"] = dt.datetime.now(TZ).isoformat(timespec="minutes")
     result["problems"] = problems
     json.dump(result, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
