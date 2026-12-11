@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hokejka s pukom Bratislava</title>
+<meta name="claude:search" content="Prehľad termínov hokejky s pukom a verejného korčuľovania na klziskách v Bratislave a Pezinku na 11. až 17. decembra 2026. Prepína sa medzi hokejkou a korčuľami a medzi zobrazením podľa dňa alebo klziska. Pri každom termíne je bunka o registrácii a odkaz na zdroj.">
+<style>
+/* Layout: two toggles (type, view), then cards of slot rows; each row has time, place, registration cell, source cell. */
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --ink:#14212b; --muted:#566673; --line:#d8e0e6;
+  --accent:#0b6e8f; --accent-ink:#ffffff;
+  --ok:#17653a; --ok-bg:#dff2e6; --warn:#8a5a00; --warn-bg:#fdf0cf; --bad:#8b2a2a; --bad-bg:#f8e1e1; --neu-bg:#e8edf1;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f171d; --card:#17222a; --ink:#e6edf1; --muted:#9db0bc; --line:#2a3a45;
+    --accent:#5ec0e0; --accent-ink:#06222c;
+    --ok:#7fd9a1; --ok-bg:#16382a; --warn:#f0c46a; --warn-bg:#3b2f10; --bad:#f2a0a0; --bad-bg:#3d1c1c; --neu-bg:#22313b;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f171d; --card:#17222a; --ink:#e6edf1; --muted:#9db0bc; --line:#2a3a45;
+  --accent:#5ec0e0; --accent-ink:#06222c;
+  --ok:#7fd9a1; --ok-bg:#16382a; --warn:#f0c46a; --warn-bg:#3b2f10; --bad:#f2a0a0; --bad-bg:#3d1c1c; --neu-bg:#22313b;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);padding:20px 16px 48px}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h2{font-size:1.1rem;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted);font-size:.88rem}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1 class="sr">Hokejka s pukom a verejné korčuľovanie, Bratislava a Pezinok, 11. až 17. decembra 2026</h1>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--neu-bg);border:1px solid var(--line)}
+.seg button{font:inherit;display:inline-flex;align-items:center;justify-content:center;width:56px;height:44px;padding:0;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
+.seg button svg{width:26px;height:26px;flex:none}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+#g-type button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#g-view button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<div class="bar">
+  <div class="seg" id="g-type" role="group" aria-label="Druh termínu">
+    <button type="button" id="t-h" aria-pressed="true" aria-label="Hokejka s pukom" title="Hokejka s pukom">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 3 L10 22 Q9 24 6.5 24 L3.5 24"/>
+        <ellipse cx="24.5" cy="25" rx="5" ry="2.6" fill="currentColor" stroke="none"/>
+        <path d="M19.5 25 L19.5 22.6 M29.5 25 L29.5 22.6" stroke-width="1.6"/>
+      </svg>
+    </button>
+    <button type="button" id="t-v" aria-pressed="false" aria-label="Verejné korčuľovanie" title="Verejné korčuľovanie">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 4 L9 17 Q9 20 12 20.5 L24 22.5 Q27 23 27 26 L27 26.5 L7 26.5 L7 21 Q7 19 9 17"/>
+        <path d="M5 29.5 L28 29.5"/>
+        <path d="M12 9 L16 9 M12 13 L16 13" stroke-width="1.8"/>
+      </svg>
+    </button>
+  </div>
+  <div class="seg" id="g-view" role="group" aria-label="Zobrazenie">
+    <button type="button" id="v-d" aria-pressed="true" aria-label="Podľa dňa" title="Podľa dňa">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="6" width="24" height="22" rx="3"/><path d="M4 13h24M10 3v6M22 3v6"/><path d="M10 19h3M15 19h3M20 19h2M10 23h3M15 23h3" stroke-width="2"/>
+      </svg>
+    </button>
+    <button type="button" id="v-r" aria-pressed="false" aria-label="Podľa klziska" title="Podľa klziska">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3.5 15 16 4l12.5 11"/><path d="M7 13v14h18V13"/><path d="M13 27v-8h6v8"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<style>
+#list{display:flex;flex-direction:column;gap:14px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.slot{display:grid;grid-template-columns:140px 1fr auto auto;grid-template-areas:"time where cells price";gap:6px 12px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
+.time{grid-area:time}.where{grid-area:where}.cells{grid-area:cells}
+.price{grid-area:price;display:flex;align-items:center;justify-content:flex-end;gap:6px;font-weight:600;white-space:nowrap;min-width:64px}
+.cells{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.ms{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;background:var(--neu-bg);color:var(--ink)}
+.ms svg{width:18px;height:18px}
+.slot:first-of-type{border-top:0;padding-top:0}
+.time{font-weight:700}
+.where{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cell{font-size:.75rem;font-weight:600;line-height:1.3;padding:2px 8px;border-radius:999px;white-space:nowrap;text-decoration:none;display:inline-block}
+.c-yes{background:var(--warn-bg);color:var(--warn)}
+.c-rec{background:var(--warn-bg);color:var(--warn)}
+.c-no{background:var(--ok-bg);color:var(--ok)}
+.c-unk{background:var(--neu-bg);color:var(--muted)}
+a.cell{border:1px solid currentColor;text-decoration:underline}
+.c-src{background:transparent;border:1px solid var(--line);color:var(--accent);font-weight:500}
+.empty{color:var(--muted);font-size:.95rem}
+@media (max-width:640px){
+  .slot{grid-template-columns:1fr auto;grid-template-areas:"time price" "where where" "cells cells"}
+  .cells{justify-content:flex-start}
+}
+</style>
+<section id="list" aria-live="polite"><p class="empty">Načítavam…</p></section>
+</main>
+
+<script>
+var DN=["Nedeľa","Pondelok","Utorok","Streda","Štvrtok","Piatok","Sobota"];
+function pad(n){return (n<10?"0":"")+n}
+function bratislavaToday(){
+  var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Bratislava",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("-");
+  return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
+}
+var DAYS=(function(){
+  var t=bratislavaToday(),r=[];
+  for(var i=0;i<7;i++){
+    var x=new Date(t.getTime()+i*864e5);
+    r.push({d:x.getUTCFullYear()+"-"+pad(x.getUTCMonth()+1)+"-"+pad(x.getUTCDate()),n:DN[x.getUTCDay()]+" "+x.getUTCDate()+". "+(x.getUTCMonth()+1)+"."});
+  }
+  return r;
+})();
+var BA24={l:"ba24.sk",u:"https://ba24.sk/korculovanie/"};
+var RINKS={
+ dra:{n:"Draždiak Aréna (Petržalka)"},
+ pet:{n:"Zimný štadión Petržalka (ZŠ)"},
+ lam:{n:"ICE Arena Lamač"},
+ pez:{n:"Aréna Pezinok"},
+ ruz:{n:"Zimný štadión Dzurillu (Ružinov)"},
+ nep:{n:"Zimný štadión Nepelu"},
+ har:{n:"Zimný štadión Harmincova (Dúbravka)"},
+ nam:{n:"Klzisko Námestie Republiky (vonkajšie)"},
+ pek:{n:"Syntetické klzisko Pekníkova (Dúbravka)"}
+};
+/* Registrácia: yes = treba, rec = odporúča sa, no = netreba, unk = nezistené. u = odkaz na registráciu. */
+var REG={
+ drah:{k:"yes",l:"Treba",u:"https://petrzalkasportuje.sk/events/arena-drazdiak-korculovanie/",t:"Lístok online, na hokejku max. 20 ľudí"},
+ drav:{k:"rec",l:"Odporúča sa",u:"https://petrzalkasportuje.sk/events/arena-drazdiak-korculovanie/",t:"Na mieste len do naplnenia kapacity"},
+ pet:{k:"unk",l:"Nezistené",t:"Rezervácia nie je uvedená, platba len v hotovosti"},
+ lam:{k:"unk",l:"Nezistené",t:"Rezervácia nie je uvedená"},
+ pez:{k:"no",l:"Netreba",t:"Stačí prísť, platba len v hotovosti"},
+ ruz:{k:"yes",l:"Treba",u:"https://rezervacie.rskruzinov.sk/podujatia/1",t:"Registrácia na každý termín, vstup zadarmo"},
+ nep:{k:"unk",l:"Nezistené",t:"Rezervácia nie je uvedená"},
+ har:{k:"unk",l:"Nezistené",t:"Rezervácia nie je uvedená"},
+ nam:{k:"yes",l:"Treba",u:"https://petrzalkasportuje.sk/events/verejne-klzisko-namestie-republiky/",t:"Lístky len online, vstup cez QR kód"},
+ pek:{k:"unk",l:"Nezistené",t:"Vstup zadarmo, rezervácia nie je uvedená"}
+};
+var SRC={
+ dra:{l:"petrzalkasportuje.sk",u:"https://petrzalkasportuje.sk/rozpis-ladovej-plochy/"},
+ pez:{l:"arenapezinok.sk",u:"https://www.arenapezinok.sk/#/verejne-korculovanie"}
+};
+var H=[],V=[],META={};
+SRC.ruz={l:"rskruzinov.sk",u:"https://www.rskruzinov.sk/verejne-korculovanie"};
+function addDaily(){
+  DAYS.forEach(function(D){
+    V.push({d:D.d,t:"08:00 – 21:30",r:"nam",g:"nam"});
+    V.push({d:D.d,t:"08:00 – 20:00",r:"pek",g:"pek"});
+  });
+}
+var state={type:"h",view:"d"};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function dayName(d){for(var i=0;i<DAYS.length;i++)if(DAYS[i].d===d)return DAYS[i].n;return d}
+var MS_T="Multisport: vstup zadarmo len na mieste, bez rezervácie, ak je voľná kapacita viditeľná v kalendári aspoň 2 hodiny pred termínom";
+var MS_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg>';
+function regCell(x){
+  var R=REG[x.g],c="cell c-"+R.k;
+  var lab=R.l+(x.free?" · "+esc(x.free):"");
+  if(R.u)return '<a class="'+c+'" href="'+R.u+'" target="_blank" rel="noopener" title="'+esc(R.t)+'">'+lab+'</a>';
+  return '<span class="'+c+'" title="'+esc(R.t)+'">'+lab+'</span>';
+}
+function msCell(x){
+  return x.ms?'<span class="ms" role="img" aria-label="'+MS_T+'" title="'+MS_T+'">'+MS_SVG+'</span>':'';
+}
+/* Cena vstupu dospelého: [text, vysvetlivka]. Vysvetlivka je v title. */
+var PRICE={
+ h:{dra:["10 €","Hokejka a puk, kapacita 20 ľudí"],pet:["6 €","Všeobecný cenník, hokejka nie je uvedená osobitne"],lam:["7,50 €","Všeobecný cenník, hokejka nie je uvedená osobitne"],pez:["10 €","Korčuľovanie s hokejkou a pukom"]},
+ v:{dra:["4–5 €","Dospelý: online 4 €, na mieste 5 €"],pet:["6 €","Dospelý, deti do 18 rokov 4 €"],lam:["7,50 €","Dospelí a deti od 10 rokov, obyvatelia Lamača zdarma"],ruz:["zadarmo","Vstup zadarmo, treba registráciu"],nep:["—","Cenu som nenašiel"],har:["4 €","Cena z novembra 2026, overte na mieste"],nam:["—","Cenu som nenašiel, Petržalčania s trvalým pobytom zadarmo"],pek:["zadarmo","Vstup zadarmo"]}
+};
+function priceCell(x,type){
+  var P=(PRICE[type]||{})[x.r]||["—","Cenu som nenašiel"];
+  return '<div class="price"><span title="'+esc(P[1])+'">'+P[0]+'</span>'+msCell(x)+'</div>';
+}
+function srcCell(x){
+  var S=SRC[x.s]||BA24;
+  return '<a class="cell c-src" href="'+S.u+'" target="_blank" rel="noopener">'+S.l+'</a>';
+}
+function slotHtml(x,view){
+  var main=view==="d"?RINKS[x.r].n:dayName(x.d);
+  var note=x.note?'<span class="muted">'+esc(x.note)+'</span>':'';
+  return '<div class="slot"><span class="time num">'+x.t+'</span><div class="where"><span>'+main+'</span>'+note+'</div><div class="cells">'+regCell(x)+srcCell(x)+'</div>'+priceCell(x,state.type)+'</div>';
+}
+function sortT(a,b){return a.d<b.d?-1:a.d>b.d?1:a.t<b.t?-1:a.t>b.t?1:0}
+function render(){
+  var data=(state.type==="h"?H:V).slice().sort(sortT),h="";
+  if(state.view==="d"){
+    DAYS.forEach(function(D){
+      var xs=data.filter(function(x){return x.d===D.d});
+      h+='<div class="grp"><h2>'+D.n+'</h2>'+(xs.length?xs.map(function(x){return slotHtml(x,"d")}).join(""):'<p class="empty">Nenašiel som žiadny termín.</p>')+'</div>';
+    });
+  }else{
+    Object.keys(RINKS).forEach(function(k){
+      var xs=data.filter(function(x){return x.r===k});
+      if(!xs.length&&(state.type==="v"||k==="nam"||k==="pek"))return;
+      h+='<div class="grp"><h2>'+RINKS[k].n+'</h2>'+(xs.length?xs.map(function(x){return slotHtml(x,"r")}).join(""):'<p class="empty">Nenašiel som žiadny termín.</p>')+'</div>';
+    });
+  }
+  document.getElementById("list").innerHTML=h;
+  document.getElementById("t-h").setAttribute("aria-pressed",state.type==="h");
+  document.getElementById("t-v").setAttribute("aria-pressed",state.type==="v");
+  document.getElementById("v-d").setAttribute("aria-pressed",state.view==="d");
+  document.getElementById("v-r").setAttribute("aria-pressed",state.view==="r");
+}
+document.getElementById("t-h").onclick=function(){state.type="h";render()};
+document.getElementById("t-v").onclick=function(){state.type="v";render()};
+document.getElementById("v-d").onclick=function(){state.view="d";render()};
+document.getElementById("v-r").onclick=function(){state.view="r";render()};
+function inRange(x){return x.d>=DAYS[0].d&&x.d<=DAYS[6].d}
+function load(){
+  fetch("data.json?"+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    H=(j.h||[]).filter(inRange);V=(j.v||[]).filter(inRange);META=j;addDaily();render();
+  }).catch(function(){
+    document.getElementById("list").innerHTML='<p class="empty">Nepodarilo sa načítať termíny. Skúste to neskôr.</p>';
+  });
+}
+load();
+</script>
+</body>
+</html>
